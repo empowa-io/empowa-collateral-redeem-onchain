@@ -6,7 +6,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd 2>/dev/null)"
 export ARTIFACTS_PATH="$(dirname "$SCRIPT_DIR")/artifacts"
 export TX_FILES="$SCRIPT_DIR"
 
-export CONTRACT_REF_UTXO="a600c450fce1fd48904462ec3e9d5d126fa5f8cfdec91eb91cb7a26d2daf843a#0"
+export CONTRACT_REF_UTXO="c9f502683839a56d7b73d8488b86080037fe44ea70fb33d248084e725e00fa32#0"
 
 export TREASURY_ASSET_NAME=$(echo -n "TRS" | xxd -ps | tr -d '\n')
 

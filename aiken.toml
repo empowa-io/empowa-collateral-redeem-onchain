@@ -40,11 +40,11 @@ encoding = "hex"
 [config.mainnet]
 contract_treasury_marker_name = "TRS"
 contract_treasury_lovelace_quantity = 5_000_000
-contract_treasury_asset_quantity = 11_000
-payout_asset_name = "EMP"
+contract_treasury_asset_quantity = 10_000_000_000
+payout_asset_name = "Empowa"
 burn_nft_name = "Empowa Collateral v1.2"
-n2a_change_rate = 1100
-start_change_time = 1765998000000
+n2a_change_rate = 1_000_000_000
+start_change_time = 1766152800000                    
 unlock_unclaimed_assets_time = 1797534000000
 
 [config.mainnet.burn_nft_pid]
@@ -56,7 +56,7 @@ bytes = "6c8642400e8437f737eb86df0fc8a8437c760f48592b1ba8f5767e81"
 encoding = "hex"
 
 [config.mainnet.owner_key_hash]
-bytes = "b03f1794dfca5968fb916eed4f31f627a133ea8ed3054302191a0526"
+bytes = "eaaee3b6d41599c366f041dd2193c98db3b28ae6556a3904b61481d4"
 encoding = "hex"
 
 
