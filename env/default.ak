@@ -12,7 +12,7 @@ pub const contract_policy_id = "CONTRACT"
 
 pub const contract_pcred = Script(contract_policy_id)
 
-pub const utxo_def_ref = OutputReference("any", 0)
+pub const utxo_default_ref = OutputReference("any", 0)
 
 pub const utxo_contract_ref = OutputReference("contract", 0)
 

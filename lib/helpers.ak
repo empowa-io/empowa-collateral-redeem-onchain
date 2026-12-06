@@ -139,6 +139,7 @@ pub fn verify_payouts(
       // It is ok when delta is 0, and acceptable if it equals `possible_delta` once
       if delta == 0 || delta == possible_delta && !fix_applied {
         // Valid real/expected payout delta, next step
+
         verify_payouts(
           rest_real_po,
           rest_expected_po,
@@ -146,6 +147,8 @@ pub fn verify_payouts(
           fix_applied || delta == possible_delta,
         )
       } else {
+        trace real_po
+        trace expected_po
         // Unexpected delta, stop execution
         False
       }

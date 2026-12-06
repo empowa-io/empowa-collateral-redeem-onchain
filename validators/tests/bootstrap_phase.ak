@@ -6,7 +6,9 @@ use config.{
   contract_treasury_asset_quantity, contract_treasury_lovelace_quantity,
   contract_treasury_marker_name, payout_asset_name, payout_asset_pid,
 }
-use default.{contract_address, contract_policy_id, user_address, utxo_def_ref}
+use default.{
+  contract_address, contract_policy_id, user_address, utxo_default_ref,
+}
 use empowa_swap
 use types.{Bootstrap}
 
@@ -25,7 +27,7 @@ test succeed_bootstrap() {
   //   - it's not allowed to create a treasury with less than 10,000 EMP.
   let user_input_0 =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: user_address,
         value: from_asset(
@@ -41,7 +43,7 @@ test succeed_bootstrap() {
 
   let user_input_1 =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: user_address,
         value: from_lovelace(contract_treasury_lovelace_quantity),
@@ -104,7 +106,7 @@ test failed_bootstrap_wrong_inputs() fail {
 
   let contract_input =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: contract_address,
         value: from_asset_list(
@@ -123,7 +125,7 @@ test failed_bootstrap_wrong_inputs() fail {
 
   let user_input =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: user_address,
         value: from_lovelace(5_000_000),
@@ -209,7 +211,7 @@ test failed_bootstrap_random_asset_instead_marker_minted() fail {
   //   - it's not allowed to create a treasury with less than 10,000 EMP.
   let user_input_0 =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: user_address,
         value: from_asset(
@@ -225,7 +227,7 @@ test failed_bootstrap_random_asset_instead_marker_minted() fail {
 
   let user_input_1 =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: user_address,
         value: from_lovelace(5_000_000),
@@ -285,7 +287,7 @@ test failed_bootstrap_random_asset_with_marker_minted() fail {
   // It is not critical, but undesirable
   let user_input_0 =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: user_address,
         value: from_asset(
@@ -301,7 +303,7 @@ test failed_bootstrap_random_asset_with_marker_minted() fail {
 
   let user_input_1 =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: user_address,
         value: from_lovelace(5_000_000),
@@ -380,7 +382,7 @@ test failed_bootstrap_treasury_marker_stealing() fail {
 
   let user_input_0 =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: user_address,
         value: from_asset(
@@ -395,7 +397,7 @@ test failed_bootstrap_treasury_marker_stealing() fail {
 
   let user_input_1 =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: user_address,
         value: from_lovelace(5_000_000),
@@ -458,7 +460,7 @@ test failed_bootstrap_with_low_treasury_amount() fail {
 
   let user_input_0 =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: user_address,
         value: from_asset(payout_asset_pid, payout_asset_name, 5_000),
@@ -469,7 +471,7 @@ test failed_bootstrap_with_low_treasury_amount() fail {
 
   let user_input_1 =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: user_address,
         value: from_lovelace(5_000_000),
@@ -528,7 +530,7 @@ test failed_bootstrap_with_low_ada_amount() fail {
 
   let user_input_0 =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: user_address,
         value: from_asset(payout_asset_pid, payout_asset_name, 5_000),
@@ -539,7 +541,7 @@ test failed_bootstrap_with_low_ada_amount() fail {
 
   let user_input_1 =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: user_address,
         value: from_lovelace(5_000_000),
@@ -603,7 +605,7 @@ test failed_bootstrap_treasury_marker_overmint() fail {
 
   let user_input_0 =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: user_address,
         value: from_asset(
@@ -618,7 +620,7 @@ test failed_bootstrap_treasury_marker_overmint() fail {
 
   let user_input_1 =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: user_address,
         value: from_lovelace(5_000_000),
@@ -678,7 +680,7 @@ test failed_bootstrap_wrong_contract_outputs() fail {
   //   - verify that N EMP are sent to the contract_ address along with the `contract_policy_id.contract_treasury_marker_name` asset;
   let user_input_0 =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: user_address,
         value: from_asset(
@@ -694,7 +696,7 @@ test failed_bootstrap_wrong_contract_outputs() fail {
 
   let user_input_1 =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: user_address,
         value: from_lovelace(5_000_000),

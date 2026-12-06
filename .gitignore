@@ -7,3 +7,6 @@ docs/
 plutus.json
 notes.txt
 
+/bin/
+.idea
+tx_files/mainnet*

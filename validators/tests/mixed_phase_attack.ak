@@ -9,7 +9,7 @@ use config.{
 }
 use default.{
   contract_address, contract_policy_id, user_address, utxo_contract_ref,
-  utxo_def_ref,
+  utxo_default_ref,
 }
 use empowa_swap
 use types.{Bootstrap, Exchange, Recall}
@@ -87,7 +87,7 @@ test mixed_phase_attack_change_n_recall() fail {
   //mint - harmfull recall
   let user_input =
     Input(
-      utxo_def_ref,
+      utxo_default_ref,
       Output {
         address: user_address,
         value: from_asset_list(

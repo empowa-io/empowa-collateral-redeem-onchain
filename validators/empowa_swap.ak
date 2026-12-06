@@ -9,8 +9,9 @@ use aiken/primitive/bytearray.{starts_with}
 use aiken/primitive/int
 use cardano/address.{Address, Script, VerificationKey}
 use cardano/assets.{PolicyId, flatten, lovelace_of, quantity_of, tokens}
-use cardano/transaction.{Input,
-  Output, OutputReference, Transaction, find_input}
+use cardano/transaction.{
+  Input, Output, OutputReference, Transaction, find_input,
+}
 use config.{
   burn_nft_name, burn_nft_pid, contract_treasury_asset_quantity,
   contract_treasury_lovelace_quantity, contract_treasury_marker_name,
