@@ -1,23 +1,28 @@
 use aiken/collection/dict.{to_pairs}
 use aiken/collection/list.{all, filter as l_filter, length, reduce as l_reduce}
-use aiken/collection/pairs.{insert_with_by_ascending_key}
-use aiken/primitive/bytearray.{compare}
-use cardano/address.{Address, PaymentCredential, Script, VerificationKey}
-use cardano/assets.{AssetName, PolicyId, Value, tokens}
+use aiken/collection/pairs.{
+  foldl as p_foldl, insert_with_by_ascending_key, values,
+}
+use aiken/primitive/bytearray.{compare, concat}
+use cardano/address.{
+  Address, Inline, PaymentCredential, Script, VerificationKey,
+}
+use cardano/assets.{AssetName, Assets, PolicyId, tokens}
 use cardano/transaction.{Output}
+use config.{n2a_change_rate}
+use types.{Amount}
 
 pub fn check_if_single_asset_minted(
-  tx_mint: Value,
+  tx_mint: Assets,
   policy_id: PolicyId,
   asset_name: AssetName,
   burned: Bool,
 ) -> Bool {
   // Verify that, for a specific policy, only assets with a specific name are present in the transaction
   // And that their quantity is positive or negative (i.e., they are being burned)
-  expect [Pair(minted_asset_name, asset_quantity)] =
-    tx_mint
-      |> tokens(policy_id)
-      |> to_pairs()
+  expect [Pair(minted_asset_name, asset_quantity)] = tx_mint
+    |> tokens(policy_id)
+    |> to_pairs()
 
   and {
     (asset_name == minted_asset_name)?,
@@ -27,6 +32,23 @@ pub fn check_if_single_asset_minted(
       (asset_quantity > 0)?
     },
   }
+}
+
+pub fn address2bytes(
+  Address { payment_credential, stake_credential },
+) -> ByteArray {
+  let stake_credential_bytes = when stake_credential is {
+    Some(Inline(stake_credential)) ->
+      when stake_credential is {
+        VerificationKey(bytes) | Script(bytes) -> bytes
+      }
+    _ -> ""
+  }
+  let payment_credential_bytes = when payment_credential is {
+    VerificationKey(bytes) -> bytes
+    Script(bytes) -> bytes
+  }
+  concat(payment_credential_bytes, stake_credential_bytes)
 }
 
 pub fn address2pcred_as_bytes(Address { payment_credential, .. }) -> ByteArray {
@@ -106,10 +128,7 @@ pub fn aggregate_payouts(
                 key: address,
                 value: amount,
                 compare: fn(addr1, addr2) {
-                  compare(
-                    address2pcred_as_bytes(addr1),
-                    address2pcred_as_bytes(addr2),
-                  )
+                  compare(address2bytes(addr1), address2bytes(addr2))
                 },
                 with: fn(x, y) { x + y },
               )
@@ -139,7 +158,6 @@ pub fn verify_payouts(
       // It is ok when delta is 0, and acceptable if it equals `possible_delta` once
       if delta == 0 || delta == possible_delta && !fix_applied {
         // Valid real/expected payout delta, next step
-
         verify_payouts(
           rest_real_po,
           rest_expected_po,
@@ -147,8 +165,6 @@ pub fn verify_payouts(
           fix_applied || delta == possible_delta,
         )
       } else {
-        trace real_po
-        trace expected_po
         // Unexpected delta, stop execution
         False
       }
@@ -157,6 +173,80 @@ pub fn verify_payouts(
   }
 }
 
+pub fn filter_burned_only(
+  burning_candidates: Pairs<Address, Pairs<AssetName, Amount>>,
+  burning_list: Pairs<AssetName, Amount>,
+) -> Pairs<Address, Int> {
+  let (result, _) = burning_candidates
+    |> p_foldl(
+        ([], burning_list),
+        fn(address, assets, (approved_assets, burning_list_2)) {
+          let (filtered_assets, burning_list_3) = assets
+            |> p_foldl(
+                ([], burning_list_2),
+                fn(
+                  candidate_asset_name,
+                  candidate_amount,
+                  (filtered_assets, burning_list_3),
+                ) {
+                  let (reduced_burning_list, paid_amount, candidate_approved) = burning_list_3
+                    |> p_foldl(
+                        ([], 0, False),
+                        fn(
+                          burned_asset_name,
+                          burned_amount,
+                          (actual_b_list, collected_payment, is_approved),
+                        ) {
+                          let (new_burned_amount, real_payment, approvement) = if burned_asset_name == candidate_asset_name && burned_amount != 0 {
+                            if -burned_amount >= candidate_amount {
+                              (
+                                burned_amount + candidate_amount,
+                                candidate_amount,
+                                True,
+                              )
+                            } else {
+                              (0, -burned_amount, True)
+                            }
+                          } else {
+                            (burned_amount, collected_payment, is_approved)
+                          }
+
+                          (
+                            [
+                              Pair(burned_asset_name, new_burned_amount),
+                              ..actual_b_list
+                            ],
+                            real_payment,
+                            approvement,
+                          )
+                        },
+                      )
+
+                  if candidate_approved {
+                    (
+                      [
+                        Pair(candidate_asset_name, paid_amount),
+                        ..filtered_assets
+                      ],
+                      reduced_burning_list,
+                    )
+                  } else {
+                    (filtered_assets, reduced_burning_list)
+                  }
+                },
+              )
+          let filtered_assets = filtered_assets
+            // Extract `Receipt_NFT` amounts
+            |> values()
+            // Summarize them
+            |> l_reduce(0, fn(sum, val) { sum + val * n2a_change_rate })
+          ([Pair(address, filtered_assets), ..approved_assets], burning_list_3)
+        },
+      )
+  result
+}
+
+///
 pub fn real_all(list: List<a>, predicate: fn(a) -> Bool) -> Bool {
   when list is {
     [] -> False

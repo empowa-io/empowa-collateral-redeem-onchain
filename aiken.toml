@@ -1,6 +1,6 @@
 name = "fell-x27/empowa_swap"
 version = "1.0"
-compiler = "v1.1.21"
+compiler = "v1.1.24"
 plutus = "v3"
 license = "Apache-2.0"
 description = "Aiken contract for project 'fell-x27/empowa_swap'"
@@ -13,7 +13,7 @@ platform = "github"
 
 [[dependencies]]
 name = "aiken-lang/stdlib"
-version = "v2.2.0"
+version = "v4.0.0"
 source = "github"
 
 [config.default]

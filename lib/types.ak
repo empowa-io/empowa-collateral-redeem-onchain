@@ -3,3 +3,6 @@ pub type Action {
   Exchange
   Recall
 }
+
+pub type Amount =
+  Int
