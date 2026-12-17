@@ -21,25 +21,8 @@ test mixed_phase_attack_change_n_bootstrap() fail {
   //
   //spend - exchange with 0 payouts
   //mint - bootstrap
-  let contract_input =
-    Input(
-      utxo_contract_ref,
-      Output {
-        address: contract_address,
-        value: from_asset_list(
-          [
-            Pair(
-              payout_asset_pid,
-              [Pair(payout_asset_name, contract_treasury_asset_quantity)],
-            ),
-            Pair(contract_policy_id, [Pair(contract_treasury_marker_name, 1)]),
-          ],
-        ),
-        datum: NoDatum,
-        reference_script: None,
-      },
-    )
-  let contract_output =
+  let contract_input = Input(
+    utxo_contract_ref,
     Output {
       address: contract_address,
       value: from_asset_list(
@@ -52,18 +35,34 @@ test mixed_phase_attack_change_n_bootstrap() fail {
       ),
       datum: NoDatum,
       reference_script: None,
-    }
+    },
+  )
+  let contract_output = Output {
+    address: contract_address,
+    value: from_asset_list(
+      [
+        Pair(
+          payout_asset_pid,
+          [Pair(payout_asset_name, contract_treasury_asset_quantity)],
+        ), Pair(contract_policy_id, [Pair(contract_treasury_marker_name, 1)]),
+      ],
+    ),
+    datum: NoDatum,
+    reference_script: None,
+  }
 
-  let mint_treasury_marker =
-    from_asset(contract_policy_id, contract_treasury_marker_name, 1)
-  let tx =
-    Transaction {
-      ..placeholder,
-      inputs: [contract_input],
-      outputs: [contract_output],
-      mint: mint_treasury_marker,
-      validity_range: entirely_after(start_change_time),
-    }
+  let mint_treasury_marker = from_asset(
+    contract_policy_id,
+    contract_treasury_marker_name,
+    1,
+  )
+  let tx = Transaction {
+    ..placeholder,
+    inputs: [contract_input],
+    outputs: [contract_output],
+    mint: mint_treasury_marker,
+    validity_range: entirely_after(start_change_time),
+  }
 
   and {
     empowa_swap.empowa_swap.spend(
@@ -85,85 +84,78 @@ test mixed_phase_attack_change_n_recall() fail {
   //
   //spend - 100% valid exchange
   //mint - harmfull recall
-  let user_input =
-    Input(
-      utxo_default_ref,
-      Output {
-        address: user_address,
-        value: from_asset_list(
-          [Pair(burn_nft_pid, [Pair(concat(burn_nft_name, "01"), 1)])],
-        ),
-        datum: NoDatum,
-        reference_script: None,
-      },
-    )
-
-  let contract_input =
-    Input(
-      utxo_contract_ref,
-      Output {
-        address: contract_address,
-        value: from_asset_list(
-          [
-            Pair(
-              payout_asset_pid,
-              [Pair(payout_asset_name, contract_treasury_asset_quantity)],
-            ),
-            Pair(contract_policy_id, [Pair(contract_treasury_marker_name, 1)]),
-          ],
-        ),
-        datum: NoDatum,
-        reference_script: None,
-      },
-    )
-
-  let nft_burning =
-    from_asset_list(
-      [
-        Pair(burn_nft_pid, [Pair(concat(burn_nft_name, "01"), -1)]),
-        Pair(contract_policy_id, [Pair(contract_treasury_marker_name, -1)]),
-      ],
-    )
-
-  //^marker is burned, so the treasury is disabled
-  let user_output =
+  let user_input = Input(
+    utxo_default_ref,
     Output {
       address: user_address,
-      value: from_asset(payout_asset_pid, payout_asset_name, n2a_change_rate),
-      //^ 1 NFT from the first addr were burned
+      value: from_asset_list(
+        [Pair(burn_nft_pid, [Pair(concat(burn_nft_name, "01"), 1)])],
+      ),
       datum: NoDatum,
       reference_script: None,
-    }
+    },
+  )
 
-  let contract_output =
+  let contract_input = Input(
+    utxo_contract_ref,
     Output {
       address: contract_address,
       value: from_asset_list(
         [
           Pair(
             payout_asset_pid,
-            [
-              Pair(
-                payout_asset_name,
-                contract_treasury_asset_quantity - n2a_change_rate,
-              ),
-            ],
-          ),
+            [Pair(payout_asset_name, contract_treasury_asset_quantity)],
+          ), Pair(contract_policy_id, [Pair(contract_treasury_marker_name, 1)]),
         ],
       ),
-      // ^ 1 NFT were burned; the treasury balance was reduced accordingly.
       datum: NoDatum,
       reference_script: None,
-    }
+    },
+  )
 
-  let tx =
-    Transaction {
-      ..placeholder,
-      inputs: [contract_input, user_input],
-      outputs: [contract_output, user_output],
-      mint: nft_burning,
-      validity_range: entirely_after(unlock_unclaimed_assets_time),
-    }
+  let nft_burning = from_asset_list(
+    [
+      Pair(burn_nft_pid, [Pair(concat(burn_nft_name, "01"), -1)]),
+      Pair(contract_policy_id, [Pair(contract_treasury_marker_name, -1)]),
+    ],
+  )
+
+  //^marker is burned, so the treasury is disabled
+  let user_output = Output {
+    address: user_address,
+    value: from_asset(payout_asset_pid, payout_asset_name, n2a_change_rate),
+    //^ 1 NFT from the first addr were burned
+    datum: NoDatum,
+    reference_script: None,
+  }
+
+  let contract_output = Output {
+    address: contract_address,
+    value: from_asset_list(
+      [
+        Pair(
+          payout_asset_pid,
+          [
+            Pair(
+              payout_asset_name,
+              contract_treasury_asset_quantity - n2a_change_rate,
+            ),
+          ],
+        ),
+      ],
+    ),
+    // ^ 1 NFT were burned; the treasury balance was reduced accordingly.
+    datum: NoDatum,
+    reference_script: None,
+  }
+
+  let tx = Transaction {
+    ..placeholder,
+    inputs: [contract_input, user_input],
+    outputs: [contract_output, user_output],
+    mint: nft_burning,
+    validity_range: entirely_after(unlock_unclaimed_assets_time),
+  }
 
   and {
     empowa_swap.empowa_swap.spend(
