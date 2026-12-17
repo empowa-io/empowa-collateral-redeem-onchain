@@ -1,16 +1,18 @@
 #!/bin/bash
 
-# Build for testnet
-TESTNET_PATH="./artifacts/testnet/"
-echo "TESTNET BUILD [${TESTNET_PATH}]"
-mkdir -p "$TESTNET_PATH"
-aiken build -t verbose
-aiken blueprint convert > "$TESTNET_PATH/contract.script"
-aiken blueprint address > "$TESTNET_PATH/contract.addr"
-aiken blueprint policy > "$TESTNET_PATH/contract.pid"
-echo ""
+suffix=${1:-}
+
+## Build for testnet
+#TESTNET_PATH="./artifacts/testnet${suffix:+/$suffix}"
+#echo "TESTNET BUILD [${TESTNET_PATH}]"
+#mkdir -p "$TESTNET_PATH"
+#aiken build -t verbose
+#aiken blueprint convert > "$TESTNET_PATH/contract.script"
+#aiken blueprint address > "$TESTNET_PATH/contract.addr"
+#aiken blueprint policy > "$TESTNET_PATH/contract.pid"
+#echo ""
 # Build for mainnet
-MAINNET_PATH="./artifacts/mainnet/"
+MAINNET_PATH="./artifacts/mainnet${suffix:+/$suffix}"
 echo "MAINNET BUILD [${MAINNET_PATH}]"
 mkdir -p "$MAINNET_PATH"
 aiken build -t silent --env mainnet

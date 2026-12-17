@@ -1,0 +1,5 @@
+{
+    "type": "PaymentVerificationKeyShelley_ed25519",
+    "description": "Payment Verification Key",
+    "cborHex": "5820a725c066ba547368c04ff5d31119fce84a070fb5eaef79d27b65717da46a4ad1"
+}

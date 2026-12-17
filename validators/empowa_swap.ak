@@ -515,7 +515,7 @@ validator empowa_swap {
         //
         // - Outputs:
         //   - [REQUIRED (>=1)] Contract address output(s) with `Treasury_UTxO`, 
-        //                      each containing exactly `contract_treasury_lovelace_quantity` of `Base_ada` and `contract_treasury_asset_quantity` of `PO_asset`
+        //                      each containing exactly `contract_treasury_lovelace_quantity` of `Base_ada` and at least `contract_treasury_asset_quantity` of `PO_asset`
         //
         //   - [OPTIONAL (>=0)] User's change
         //
