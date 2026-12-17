@@ -19,15 +19,15 @@ source = "github"
 [config.default]
 contract_treasury_marker_name = "TRS"
 contract_treasury_lovelace_quantity = 5_000_000
-contract_treasury_asset_quantity = 5_000
+contract_treasury_asset_quantity = 11_000
 payout_asset_name = "EMP"
-burn_nft_name = "Empowa Collateral v1.4"
-n2a_change_rate = 1_000
-start_change_time = 0
-unlock_unclaimed_assets_time = 0
+burn_nft_name = "Empowa Collateral v1.2"
+n2a_change_rate = 1100
+start_change_time = 1751659300246
+unlock_unclaimed_assets_time = 1751659613763
 
 [config.default.burn_nft_pid]
-bytes = "9c4ce3ddccd03d5b91592904e78933245005e5105d122f5bd9a51329"
+bytes = "94a8c6dd914997d05bc03ec3d550d84ca8b4b9ed965da0f67e31663c"
 encoding = "hex"
 
 [config.default.payout_asset_pid]
